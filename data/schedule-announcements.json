@@ -1,18 +1,19 @@
 {
   "announcement": {
     "active": true,
-    "badge": "Upcoming Release",
-    "title": "Star Wars: Across the Stars",
-    "date": "This week",
-    "message": "Coming this week, the classic love theme from Attack of the Clones.",
-    "linkText": "Watch Channel Trailer",
-    "linkUrl": "#hero"
+    "badge": "New Release",
+    "title": "Star Wars: Luke & Leia Theme (Piano Cover)",
+    "date": "Nov 22, 2026",
+    "message": "Listen to the latest Star Wars piano arrangement from Return of the Jedi.",
+    "videoId": "cjbb5OK2OJw",
+    "linkText": "Watch now"
   },
+  "scheduleSummary": "New videos every few weeks, alternating between Star Wars and hymns.",
   "weeklySchedule": [
     {
-      "day": "Saturdays / Sundays",
+      "day": "Every few weeks",
       "category": "New Video",
-      "details": "Alternating weeks between Star Wars and Hymn videos"
+      "details": "Alternating between Star Wars and hymn piano arrangements"
     }
   ]
 }

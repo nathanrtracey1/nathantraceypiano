@@ -2,7 +2,7 @@ name: Auto-Update YouTube Videos
 
 on:
   schedule:
-    # Run every day at 00:00 UTC and 18:00 UTC (after Wednesday & Sunday uploads)
+    # Runs daily at 00:00 and 18:00 UTC.
     - cron: '0 0,18 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
@@ -15,10 +15,10 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.x'
 

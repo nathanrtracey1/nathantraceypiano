@@ -54,12 +54,9 @@ def sync_videos():
     with open(data_file, "r", encoding="utf-8") as f:
         existing_videos = json.load(f)
 
-    existing_ids = set(v["id"] for v in existing_videos)
     print(f"Current catalog has {len(existing_videos)} videos.")
 
     ctx = ssl.create_default_context()
-    ctx.check_hostname = False
-    ctx.verify_mode = ssl.CERT_NONE
 
     req = urllib.request.Request(RSS_URL, headers={"User-Agent": "Mozilla/5.0"})
     try:
@@ -69,12 +66,15 @@ def sync_videos():
         return False
 
     entries = re.findall(r"<entry>(.*?)</entry>", xml_content, re.DOTALL)
+    by_id = {v["id"]: v for v in existing_videos}
     new_videos = []
+    updated_count = 0
 
     for entry in entries:
         vid_match = re.search(r"<yt:videoId>([^<]+)</yt:videoId>", entry)
         title_match = re.search(r"<title>([^<]+)</title>", entry)
         pub_match = re.search(r"<published>([^<]+)</published>", entry)
+        views_match = re.search(r'<media:statistics[^>]*\bviews="(\d+)"', entry)
 
         if not vid_match or not title_match:
             continue
@@ -82,29 +82,45 @@ def sync_videos():
         vid_id = vid_match.group(1)
         title = title_match.group(1).replace("&amp;", "&").replace("&quot;", '"').replace("&#39;", "'")
         pub_date = pub_match.group(1)[:10] if pub_match else "Recently"
+        views_str = f"{int(views_match.group(1)):,} views" if views_match else None
 
-        if vid_id not in existing_ids:
+        if vid_id in by_id:
+            existing = by_id[vid_id]
+            changed = False
+            if existing.get("title") != title:
+                existing["title"] = title
+                changed = True
+            if pub_match and existing.get("published") != pub_date:
+                existing["published"] = pub_date
+                changed = True
+            if views_str and existing.get("views") != views_str:
+                existing["views"] = views_str
+                changed = True
+            if changed:
+                updated_count += 1
+                print(f"Updated metadata: {title} ({vid_id}) - {existing.get('views')}")
+        else:
             cat = categorize_title(title)
             new_item = {
                 "id": vid_id,
                 "title": title,
-                "views": "New upload",
+                "views": views_str or "New upload",
                 "published": pub_date,
                 "cat": cat
             }
             new_videos.append(new_item)
-            existing_ids.add(vid_id)
+            by_id[vid_id] = new_item
             print(f"Found new video: [{cat.upper()}] {title} ({vid_id})")
 
-    if new_videos:
+    if new_videos or updated_count:
         # Prepend new videos to the front
         updated_catalog = new_videos + existing_videos
         with open(data_file, "w", encoding="utf-8") as f:
             json.dump(updated_catalog, f, indent=2)
-        print(f"Successfully added {len(new_videos)} new video(s)! Total is now {len(updated_catalog)}.")
+        print(f"Successfully added {len(new_videos)} new video(s) and updated {updated_count} existing video(s). Total is now {len(updated_catalog)}.")
         return True
     else:
-        print("Catalog is already completely up to date. No new videos found.")
+        print("Catalog is already completely up to date. No new videos or metadata changes found.")
         return False
 
 if __name__ == "__main__":
